@@ -1,0 +1,40 @@
+name: Update Writeup List
+
+on:
+    push:
+        branches:
+            - main
+        paths:
+            - writeups/**
+
+permissions:
+    contents: write
+
+jobs:
+    update-readme:
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v7
+
+            - name: Install Python
+              uses: actions/setup-python@v7
+              with:
+                  python-version: "3.13"
+
+            - name: Test README generator
+              run: python -m unittest tests/test_update_writeups.py -v
+
+            - name: Generate README
+              run: python updateWriteups.py
+
+            - name: Commit and push changes
+              run: |
+                  git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
+                  git config --local user.name "github-actions[bot]"
+                  git add README.md
+                  if ! git diff --cached --quiet; then
+                    git commit -m "Updated Writeup List"
+                    git push
+                  fi
